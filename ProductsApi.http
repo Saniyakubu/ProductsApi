@@ -23,7 +23,7 @@ Content-Type: application/json
 PUT {{ProductsApi_HostAddress}}/api/product/10
 Content-Type: application/json
 {
-    "price": 60000
+    "price": 90000
 }
 
 ###
@@ -32,29 +32,43 @@ DELETE {{ProductsApi_HostAddress}}/api/product/10
 Content-Type: application/json}
 
 
+
+
+### book api
+
+
+
 ###
 GET {{ProductsApi_HostAddress}}/api/book/all
 Accept: application/json
 
 ###
-GET {{ProductsApi_HostAddress}}/api/book/6
+GET {{ProductsApi_HostAddress}}/api/book/20
 Accept: application/json
 
 
 ###
-GET {{ProductsApi_HostAddress}}/api/Book/status/true
+GET {{ProductsApi_HostAddress}}/api/Book/status/false
 Accept: application/json
 
 ###
 POST {{ProductsApi_HostAddress}}/api/Book
 Content-Type: application/json
 {
-  "id": 15,
+  "id": 25,
   "title": "The Psychology of Money 2",
   "author": "Morgan Housel",
   "price": 6000,
   "genre": "Finance",
   "isAvailable": true
+}
+
+###
+
+PUT {{ProductsApi_HostAddress}}/api/Book/90
+Content-Type: application/json
+{
+    "price": 90000
 }
 
 ###

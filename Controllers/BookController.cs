@@ -2,88 +2,75 @@
 using Microsoft.AspNetCore.Mvc;
 using ProductsApi.Data;
 using ProductsApi.models;
+using ProductsApi.Service;
 
 namespace ProductsApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class BookController : ControllerBase
+    public class BookController(IBookService _bookService) : ControllerBase
     {
-        // GET 
-
+        
         [HttpGet("all")]
-        public ActionResult<BookData> getAllBooks()
+        public ActionResult<List<BookData>> GetAllBooks()
         {
-            return Ok(Books.bookList);
+            return Ok(_bookService.GetAllBooks());
         }
-
-        //GET BY ID
 
         [HttpGet("{bookId}")]
         public ActionResult<BookData> getBookById(int BookId)
         {
-            var book = Books.bookList.Find(b => b.Id == BookId);
+           var book = _bookService.getBookById(BookId);
+
+
             if (book == null) return NotFound();
+
 
             return Ok(book);
         }
 
-        // POST / Create New Book
+        [HttpGet("status/{status}")]
+        public ActionResult<List<BookData>> getBookByStatus(bool status)
+        {
+            var book = _bookService.getBookByStatus(status);
+            if (book == null) return NotFound();
+
+            return Ok(book);
+        }
 
         [HttpPost]
         public ActionResult<BookData> createBook(BookData newBook)
         {
-            if (newBook == null) return BadRequest();
+            var newData = _bookService.createBook(newBook);
+            if (newData == null) return BadRequest();
 
-            Books.bookList.Add(newBook);
+            Books.bookList.Add(newData);
 
-            return CreatedAtAction(nameof(getBookById), new { BookId = newBook.Id }, newBook);
+            return CreatedAtAction(nameof(getBookById), new { BookId = newData.Id }, newData);
         }
 
-        // PUT / Update book
-
-        [HttpPut]
+        [HttpPut("{bookId}")]
         public IActionResult updateBook(int bookId, BookData updatedBook)
         {
+            var selectedBook = _bookService.updateBook(bookId, updatedBook);
 
+            if (selectedBook == false) return NotFound();
 
-            var selectedBook = Books.bookList.FirstOrDefault(book => book.Id == bookId);
-            if (selectedBook == null) return NotFound();
-
-            selectedBook.Title = updatedBook.Title != string.Empty ? updatedBook.Title : selectedBook.Title;
-            selectedBook.Author = updatedBook.Author != string.Empty ? updatedBook.Author : selectedBook.Author;
-            selectedBook.Price = updatedBook.Price;
-            selectedBook.Genre = updatedBook.Genre != string.Empty ? updatedBook.Genre : selectedBook.Genre;
-            selectedBook.IsAvailable = updatedBook.IsAvailable;
 
             return NoContent();
 
         }
 
-        // DELETE 
         [HttpDelete("{bookID}")]
         public IActionResult deleteBook(int bookId)
         {
-            var selectedBook = Books.bookList.FirstOrDefault(book => book.Id == bookId);
-            if (selectedBook == null) return NotFound();
+            var bookToDelete = _bookService.deleteBook(bookId);
+            if (bookToDelete == null) return NotFound();
 
-            Books.bookList.Remove(selectedBook);
+            Books.bookList.Remove(bookToDelete);
 
             return NoContent();
 
         }
-
-        // GET BY STATUS 
-        [HttpGet("status/{status}")]
-        public ActionResult<BookData> findByStatus(bool status)
-        {
-            Console.WriteLine(status);
-            var book = Books.bookList.FindAll(book => book.IsAvailable == status);
-            if (book == null) return NotFound();
-
-            return Ok(book);
-
-        }
-
     }
 }
