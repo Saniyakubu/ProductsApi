@@ -43,12 +43,12 @@ GET {{ProductsApi_HostAddress}}/api/book/all
 Accept: application/json
 
 ###
-GET {{ProductsApi_HostAddress}}/api/book/20
+GET {{ProductsApi_HostAddress}}/api/book/2
 Accept: application/json
 
 
 ###
-GET {{ProductsApi_HostAddress}}/api/Book/status/false
+GET {{ProductsApi_HostAddress}}/api/Book/status/true
 Accept: application/json
 
 ###

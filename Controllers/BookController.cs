@@ -1,27 +1,35 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ProductsApi.Data;
 using ProductsApi.models;
 using ProductsApi.Service;
+using System.Net;
 
 namespace ProductsApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class BookController(IBookService _bookService) : ControllerBase
+    public class BookController(BookContexApi _Context) : ControllerBase
     {
-        
+
+        //private readonly BookContexApi _Context;
+
+        //public BookController(BookContexApi context)
+        //{
+        //    _Context = context;
+        //}
+
         [HttpGet("all")]
-        public ActionResult<List<BookData>> GetAllBooks()
+        public async Task<ActionResult<List<BookData>>> GetAllBooks()
         {
-            return Ok(_bookService.GetAllBooks());
+            return Ok(await _Context.Books.ToListAsync());
         }
 
         [HttpGet("{bookId}")]
-        public ActionResult<BookData> getBookById(int BookId)
+        public async Task<ActionResult<BookData>> getBookById(int BookId)
         {
-           var book = _bookService.getBookById(BookId);
-
+            var book = await _Context.Books.FindAsync(BookId);
 
             if (book == null) return NotFound();
 
@@ -30,31 +38,44 @@ namespace ProductsApi.Controllers
         }
 
         [HttpGet("status/{status}")]
-        public ActionResult<List<BookData>> getBookByStatus(bool status)
+        public async Task<ActionResult<List<BookData>>> getBookByStatus(bool status)
         {
-            var book = _bookService.getBookByStatus(status);
-            if (book == null) return NotFound();
+            //var book = await _Context.Books.FindAsync(status);
+            var books = await _Context.Books.Where(b => b.IsAvailable == status).ToListAsync();
 
-            return Ok(book);
+            if (books.Count == 0) return NotFound();
+
+            return Ok(books);
         }
 
         [HttpPost]
-        public ActionResult<BookData> createBook(BookData newBook)
+        public async Task<ActionResult<BookData>> createBook(BookData newBook)
         {
-            var newData = _bookService.createBook(newBook);
-            if (newData == null) return BadRequest();
+            if (newBook == null) return BadRequest();
 
-            Books.bookList.Add(newData);
+            _Context.Books.Add(newBook);
+            await _Context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(getBookById), new { BookId = newData.Id }, newData);
+
+            return CreatedAtAction(nameof(getBookById), new { BookId = newBook.Id }, newBook);
         }
 
         [HttpPut("{bookId}")]
-        public IActionResult updateBook(int bookId, BookData updatedBook)
+        public async Task<IActionResult> updateBook(int bookId, BookData updatedBook)
         {
-            var selectedBook = _bookService.updateBook(bookId, updatedBook);
+            var selectedBook = await _Context.Books.FindAsync(bookId);
 
-            if (selectedBook == false) return NotFound();
+            if (selectedBook == null) return NotFound();
+
+
+            selectedBook.Title = updatedBook.Title != string.Empty ? updatedBook.Title : selectedBook.Title;
+            selectedBook.Author = updatedBook.Author != string.Empty ? updatedBook.Author : selectedBook.Author;
+            selectedBook.Price = updatedBook.Price;
+            selectedBook.Genre = updatedBook.Genre != string.Empty ? updatedBook.Genre : selectedBook.Genre;
+            selectedBook.IsAvailable = updatedBook.IsAvailable;
+
+            await _Context.SaveChangesAsync();
+
 
 
             return NoContent();
@@ -62,15 +83,18 @@ namespace ProductsApi.Controllers
         }
 
         [HttpDelete("{bookID}")]
-        public IActionResult deleteBook(int bookId)
+        public async Task<IActionResult> deleteBook(int bookId)
         {
-            var bookToDelete = _bookService.deleteBook(bookId);
+            //var bookToDelete = _bookService.deleteBook(bookId);
+            var bookToDelete = await _Context.Books.FindAsync(bookId);
+
             if (bookToDelete == null) return NotFound();
 
-            Books.bookList.Remove(bookToDelete);
+            //Books.bookList.Remove(bookToDelete);
+            await _Context.Books.ExecuteDeleteAsync();
 
             return NoContent();
 
         }
-    }
+    } 
 }
